@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}진단코드 조회{% endblock %}
+{% block page_badge %}KCD Code Lookup (CSV){% endblock %}
+
+{% block content %}
+  <div class="card shadow-sm border-0 rounded-3 mb-4 form-card-unified">
+    <div class="card-body p-4 d-flex flex-column justify-content-between">
+      <div>
+        <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
+          <div>
+            <h1 class="h4 fw-bold mb-1">진단코드(KCD) 조회</h1>
+            <p class="text-muted small mb-0">
+              상병기호, 한글 진단명, 영문 진단명으로 후보 코드를 검색하고 상병기호 순으로 정렬합니다.
+            </p>
+          </div>
+          <span class="badge text-bg-light border text-secondary text-nowrap">
+            로드됨: {{ total_loaded }}건
+          </span>
+        </div>
+
+        {% if error_message %}
+          <div class="alert alert-danger mb-3" role="alert">
+            {{ error_message }}
+          </div>
+        {% endif %}
+
+        <form method="get" action="{% url 'codes_lookup' %}">
+          <div class="row g-2 mb-3">
+            <div class="col-sm-9">
+              <label for="id_query" class="form-label fw-semibold">검색어 (상병기호 또는 진단명)</label>
+              <input
+                type="text"
+                class="form-control"
+                id="id_query"
+                name="q"
+                value="{{ query }}"
+                placeholder="예: A00, 급성 충수염, 본태성 고혈압"
+                autofocus
+              />
+            </div>
+            <div class="col-sm-3">
+              <label for="id_per_page" class="form-label fw-semibold">페이지당 건수</label>
+              <select class="form-select" id="id_per_page" name="per_page">
+                <option value="10" {% if per_page == 10 %}selected{% endif %}>10건</option>
+                <option value="20" {% if per_page == 20 %}selected{% endif %}>20건</option>
+                <option value="50" {% if per_page == 50 %}selected{% endif %}>50건</option>
+                <option value="100" {% if per_page == 100 %}selected{% endif %}>100건</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-2">
+            <button type="submit" class="btn btn-primary px-4">검색</button>
+            <a href="{% url 'codes_lookup' %}" class="btn btn-outline-secondary">초기화</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm border-0 rounded-3">
+    <div class="card-header bg-white py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <h2 class="h6 fw-bold mb-0">검색 결과 (상병기호순)</h2>
+      {% if query %}
+        <span class="text-muted small">
+          총 <strong>{{ paginator.count }}</strong>건
+          {% if paginator.count > 0 %}
+            ({{ page_obj.start_index }}~{{ page_obj.end_index }}건 표시 · {{ page_obj.number }} / {{ paginator.num_pages }} 페이지)
+          {% endif %}
+        </span>
+      {% endif %}
+    </div>
+
+    <div class="card-body p-0">
+      {% if not query %}
+        <div class="p-4 text-muted small">
+          상병기호나 진단명을 입력하고 <strong>검색</strong>을 눌러 주세요.
+        </div>
+      {% elif page_obj.object_list %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th style="width: 130px;">상병기호</th>
+                <th>한글명</th>
+                <th>영문명</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in page_obj.object_list %}
+                <tr>
+                  <td class="fw-semibold text-primary">{{ item.code }}</td>
+                  <td>{{ item.name_ko }}</td>
+                  <td class="text-muted small">{{ item.name_en }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="p-4 text-muted small">
+          "<strong>{{ query }}</strong>"에 대한 일치 항목이 없습니다.
+        </div>
+      {% endif %}
+    </div>
+
+    {% if query and paginator.num_pages > 1 %}
+      <div class="card-footer bg-white py-3 px-4">
+        <nav aria-label="검색 결과 페이지 이동">
+          <ul class="pagination pagination-sm justify-content-center mb-0">
+            <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+              {% if page_obj.has_previous %}
+                <a class="page-link" href="?q={{ query|urlencode }}&per_page={{ per_page }}&page={{ page_obj.previous_page_number }}">이전</a>
+              {% else %}
+                <span class="page-link">이전</span>
+              {% endif %}
+            </li>
+
+            {% for p in page_range %}
+              <li class="page-item {% if p == page_obj.number %}active{% endif %}">
+                <a class="page-link" href="?q={{ query|urlencode }}&per_page={{ per_page }}&page={{ p }}">{{ p }}</a>
+              </li>
+            {% endfor %}
+
+            <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+              {% if page_obj.has_next %}
+                <a class="page-link" href="?q={{ query|urlencode }}&per_page={{ per_page }}&page={{ page_obj.next_page_number }}">다음</a>
+              {% else %}
+                <span class="page-link">다음</span>
+              {% endif %}
+            </li>
+          </ul>
+        </nav>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}
