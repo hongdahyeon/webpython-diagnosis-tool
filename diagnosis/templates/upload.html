@@ -1,45 +1,17 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>진단서 PDF 텍스트 추출</title>
-  <link
-    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-    rel="stylesheet"
-    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
-    crossorigin="anonymous"
-  />
-  <style>
-    body {
-      background-color: #f4f6f9;
-      min-height: 100vh;
-    }
-    .app-container {
-      max-width: 860px;
-    }
-    #result {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      font-size: 0.92rem;
-      line-height: 1.55;
-      resize: vertical;
-    }
-  </style>
-</head>
-<body>
-  <div class="container py-5 app-container">
-    <div class="card shadow-sm border-0 rounded-3 mb-4">
-      <div class="card-body p-4">
-        <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
-          <div>
-            <h1 class="h4 fw-bold mb-1">진단서 PDF 텍스트 추출</h1>
-            <p class="text-muted small mb-0">
-              PDF 파일을 업로드하면 서버에 저장하지 않고 텍스트만 추출합니다.
-            </p>
-          </div>
-          <a href="{% url 'encrypt_diagnosis_pdf' %}" class="btn btn-outline-primary btn-sm text-nowrap">
-            PDF 암호화 →
-          </a>
+{% extends "base.html" %}
+
+{% block title %}진단서 PDF 텍스트 추출{% endblock %}
+{% block page_badge %}PDF Text Extractor{% endblock %}
+
+{% block content %}
+  <div class="card shadow-sm border-0 rounded-3 mb-4 form-card-unified">
+    <div class="card-body p-4 d-flex flex-column justify-content-between">
+      <div>
+        <div class="mb-3">
+          <h1 class="h4 fw-bold mb-1">진단서 PDF 텍스트 추출</h1>
+          <p class="text-muted small mb-0">
+            PDF 파일을 업로드하면 서버에 저장하지 않고 텍스트만 추출합니다.
+          </p>
         </div>
 
         <form id="pdf-form" method="post" enctype="multipart/form-data" novalidate>
@@ -84,38 +56,40 @@
             </button>
           </div>
         </form>
+      </div>
 
-        <div id="message" class="alert alert-warning mt-3 mb-0 d-none" role="alert"></div>
-      </div>
-    </div>
-
-    <div class="card shadow-sm border-0 rounded-3">
-      <div class="card-header bg-white py-3 px-4 d-flex align-items-center justify-content-between">
-        <div>
-          <h2 class="h6 fw-bold mb-0">추출된 텍스트</h2>
-          <small id="file-meta" class="text-muted"></small>
-        </div>
-        <button
-          type="button"
-          id="copy-btn"
-          class="btn btn-sm btn-outline-primary"
-          disabled
-        >
-          텍스트 복사
-        </button>
-      </div>
-      <div class="card-body p-4">
-        <textarea
-          id="result"
-          class="form-control"
-          rows="14"
-          readonly
-          placeholder="추출된 진단서 텍스트가 여기에 표시됩니다."
-        ></textarea>
-      </div>
+      <div id="message" class="alert alert-warning mt-3 mb-0 d-none" role="alert"></div>
     </div>
   </div>
 
+  <div class="card shadow-sm border-0 rounded-3">
+    <div class="card-header bg-white py-3 px-4 d-flex align-items-center justify-content-between">
+      <div>
+        <h2 class="h6 fw-bold mb-0">추출된 텍스트</h2>
+        <small id="file-meta" class="text-muted"></small>
+      </div>
+      <button
+        type="button"
+        id="copy-btn"
+        class="btn btn-sm btn-outline-primary"
+        disabled
+      >
+        텍스트 복사
+      </button>
+    </div>
+    <div class="card-body p-4">
+      <textarea
+        id="result"
+        class="form-control"
+        rows="14"
+        readonly
+        placeholder="추출된 진단서 텍스트가 여기에 표시됩니다."
+      ></textarea>
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_script %}
   <script>
     const form = document.getElementById("pdf-form");
     const fileInput = document.getElementById("id_pdf_file");
@@ -248,5 +222,4 @@
       }
     });
   </script>
-</body>
-</html>
+{% endblock %}
