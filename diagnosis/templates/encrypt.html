@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF 암호화</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+    crossorigin="anonymous"
+  />
+  <style>
+    body {
+      background-color: #f4f6f9;
+      min-height: 100vh;
+    }
+    .app-container {
+      max-width: 720px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container py-5 app-container">
+    <div class="mb-3 d-flex gap-2">
+      <a href="{% url 'upload_diagnosis_pdf' %}" class="btn btn-sm btn-outline-secondary">
+        ← PDF 텍스트 추출로 이동
+      </a>
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-3">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <div>
+            <h1 class="h4 fw-bold mb-1">PDF 암호화</h1>
+            <p class="text-muted small mb-0">
+              업로드한 PDF에 비밀번호(AES-256)를 설정해 암호화된 파일로 다운로드합니다.
+            </p>
+          </div>
+          <span class="badge text-bg-light border text-secondary">PDF Encrypt</span>
+        </div>
+
+        {% if error_message %}
+          <div class="alert alert-danger" role="alert">
+            {{ error_message }}
+          </div>
+        {% endif %}
+
+        <form id="encrypt-form" method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+
+          <div class="mb-3">
+            <label for="id_pdf_file" class="form-label fw-semibold">원본 PDF 파일</label>
+            <input
+              type="file"
+              class="form-control"
+              id="id_pdf_file"
+              name="pdf_file"
+              accept=".pdf,application/pdf"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label for="id_pdf_password" class="form-label fw-semibold">설정할 비밀번호</label>
+            <input
+              type="password"
+              class="form-control"
+              id="id_pdf_password"
+              name="pdf_password"
+              placeholder="열람 시 입력할 비밀번호"
+              autocomplete="new-password"
+              required
+            />
+          </div>
+
+          <div class="form-check mb-4">
+            <input class="form-check-input" type="checkbox" id="toggle-password-visibility" />
+            <label class="form-check-label small text-muted" for="toggle-password-visibility">
+              비밀번호 표시
+            </label>
+          </div>
+
+          <div class="d-flex align-items-center gap-2">
+            <button type="submit" id="encrypt-submit-btn" class="btn btn-primary px-4">
+              암호화 및 다운로드
+            </button>
+            <button type="reset" id="encrypt-reset-btn" class="btn btn-outline-secondary">
+              초기화
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const encryptForm = document.getElementById("encrypt-form");
+    const pwInput = document.getElementById("id_pdf_password");
+    const toggleCheckbox = document.getElementById("toggle-password-visibility");
+
+    toggleCheckbox.addEventListener("change", () => {
+      pwInput.type = toggleCheckbox.checked ? "text" : "password";
+    });
+
+    encryptForm.addEventListener("reset", () => {
+      pwInput.type = "password";
+      toggleCheckbox.checked = false;
+    });
+  </script>
+</body>
+</html>

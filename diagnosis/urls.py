@@ -1,0 +1,7 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path("upload/", views.upload_diagnosis_pdf, name="upload_diagnosis_pdf"),
+    path("encrypt/", views.encrypt_diagnosis_pdf, name="encrypt_diagnosis_pdf"),
+]
