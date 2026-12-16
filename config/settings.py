@@ -27,6 +27,8 @@ DEBUG = True
 
 ALLOWED_HOSTS = []
 
+DIAGNOSIS_CSV_PATH = BASE_DIR / "diagnosis_data_20260331.csv"
+
 
 # Application definition
 
