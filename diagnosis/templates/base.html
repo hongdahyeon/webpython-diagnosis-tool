@@ -5,88 +5,151 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}진단서 PDF 도구{% endblock %}</title>
   <link
-    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
     rel="stylesheet"
-    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
-    crossorigin="anonymous"
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"
   />
-  <style>
-    body {
-      background-color: #f4f6f9;
-      min-height: 100vh;
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --font-sans: "Pretendard Variable", Pretendard, ui-sans-serif, system-ui, -apple-system,
+        BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
-    .app-container {
-      max-width: 860px;
+  </style>
+  <style>
+    :root {
+      --bg-app: #f5f7fa;
+      --bg-surface: #ffffff;
+      --border-subtle: #e5e7eb;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Pretendard Variable", Pretendard, ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-app);
+      color: #111827;
+    }
+    .app-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
     }
     .form-card-unified {
       min-height: 290px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    #result {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      font-size: 0.92rem;
-      line-height: 1.55;
-      resize: vertical;
     }
   </style>
-  {% block extra_style %}{% endblock %}
+  <style>
+    {% block extra_style %}{% endblock %}
+  </style>
 </head>
-<body>
-  <!-- 좌측 메뉴 오프캔버스 -->
-  <div class="offcanvas offcanvas-start" tabindex="-1" id="leftMenu" aria-labelledby="leftMenuLabel" style="width: 260px;">
-    <div class="offcanvas-header border-bottom">
-      <h5 class="offcanvas-title fw-bold" id="leftMenuLabel">메뉴</h5>
-      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="닫기"></button>
+<body class="min-h-screen flex">
+  <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/30 z-30 hidden lg:hidden"></div>
+
+  <aside
+    id="sidebar"
+    class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-white border-r border-gray-200 flex flex-col transition-transform -translate-x-full lg:translate-x-0"
+  >
+    <a
+      href="{% url 'home_dashboard' %}"
+      class="h-16 px-5 border-b border-gray-200 flex items-center gap-3 hover:bg-gray-50 transition"
+      title="워크스페이스 홈으로 이동"
+    >
+      <div class="w-8 h-8 rounded-lg bg-blue-600 text-white font-bold flex items-center justify-center text-sm">
+        D
+      </div>
+      <div class="leading-tight">
+        <div class="font-bold text-sm text-gray-900">Diagnosis Desk</div>
+        <div class="text-[11px] text-gray-400">PDF &amp; KCD Tool</div>
+      </div>
+    </a>
+
+    <div class="px-4 py-3.5 border-b border-gray-100 flex items-center justify-between">
+      <div>
+        <div class="text-sm font-semibold text-gray-800">설계사 워크스페이스</div>
+        <div class="text-xs text-gray-400">메모리 처리 모드</div>
+      </div>
+      <span class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        Ready
+      </span>
     </div>
-    <div class="offcanvas-body p-2">
-      <div class="list-group list-group-flush">
-        <a
-          href="{% url 'upload_diagnosis_pdf' %}"
-          class="list-group-item list-group-item-action rounded-2 border-0 py-2 px-3 mb-1 {% if request.resolver_match.url_name == 'upload_diagnosis_pdf' %}active fw-semibold{% endif %}"
-        >
-          PDF 텍스트 추출
-        </a>
-        <a
-          href="{% url 'encrypt_diagnosis_pdf' %}"
-          class="list-group-item list-group-item-action rounded-2 border-0 py-2 px-3 mb-1 {% if request.resolver_match.url_name == 'encrypt_diagnosis_pdf' %}active fw-semibold{% endif %}"
-        >
-          PDF 암호화
-        </a>
-        <a
-          href="{% url 'codes_lookup' %}"
-          class="list-group-item list-group-item-action rounded-2 border-0 py-2 px-3 mb-1 {% if request.resolver_match.url_name == 'codes_lookup' %}active fw-semibold{% endif %}"
-        >
-          진단코드 조회
-        </a>
+
+    <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto text-sm">
+      <div class="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+        기능
+      </div>
+
+      <a
+        href="{% url 'upload_diagnosis_pdf' %}"
+        class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg font-medium transition {% if request.resolver_match.url_name == 'upload_diagnosis_pdf' %}bg-blue-50 text-blue-600{% else %}text-gray-600 hover:bg-gray-50 hover:text-gray-900{% endif %}"
+      >
+        <span>PDF 텍스트 추출</span>
+      </a>
+
+      <a
+        href="{% url 'codes_lookup' %}"
+        class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg font-medium transition {% if request.resolver_match.url_name == 'codes_lookup' %}bg-blue-50 text-blue-600{% else %}text-gray-600 hover:bg-gray-50 hover:text-gray-900{% endif %}"
+      >
+        <span>진단코드 조회</span>
+      </a>
+
+      <a
+        href="{% url 'encrypt_diagnosis_pdf' %}"
+        class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg font-medium transition {% if request.resolver_match.url_name == 'encrypt_diagnosis_pdf' %}bg-blue-50 text-blue-600{% else %}text-gray-600 hover:bg-gray-50 hover:text-gray-900{% endif %}"
+      >
+        <span>PDF 암호화</span>
+      </a>
+    </nav>
+
+    <div class="p-3 border-t border-gray-200">
+      <div class="w-full py-2 px-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold text-center">
+        ● CSV Cache Active
       </div>
     </div>
+  </aside>
+
+  <div class="flex-1 min-w-0 flex flex-col">
+    <header class="h-16 bg-white border-b border-gray-200 px-4 lg:px-7 flex items-center justify-between sticky top-0 z-20">
+      <div class="flex items-center gap-3">
+        <button
+          id="menu-toggle"
+          type="button"
+          class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50"
+          aria-label="메뉴 열기"
+        >
+          ☰
+        </button>
+        <h1 class="text-base font-bold text-gray-900">{% block header_title %}대시보드{% endblock %}</h1>
+      </div>
+      <div class="flex items-center gap-2 text-xs text-gray-500">
+        <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-medium border border-blue-100">
+          {% block page_badge %}Workspace{% endblock %}
+        </span>
+      </div>
+    </header>
+
+    <main class="flex-1 p-4 lg:p-7">
+      <div class="max-w-5xl mx-auto space-y-5">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
   </div>
 
-  <div class="container py-5 app-container">
-    <!-- 상단 좌측 메뉴 버튼 바 -->
-    <div class="d-flex align-items-center justify-content-between mb-3">
-      <button
-        class="btn btn-white bg-white border shadow-sm btn-sm px-3"
-        type="button"
-        data-bs-toggle="offcanvas"
-        data-bs-target="#leftMenu"
-        aria-controls="leftMenu"
-      >
-        ☰ 메뉴
-      </button>
-      <span class="text-muted small">{% block page_badge %}{% endblock %}</span>
-    </div>
+  <script>
+    const sidebar = document.getElementById("sidebar");
+    const backdrop = document.getElementById("sidebar-backdrop");
+    const toggleBtn = document.getElementById("menu-toggle");
 
-    {% block content %}{% endblock %}
-  </div>
+    function closeSidebar() {
+      sidebar.classList.add("-translate-x-full");
+      backdrop.classList.add("hidden");
+    }
 
-  <script
-    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
-    crossorigin="anonymous"
-  ></script>
+    toggleBtn?.addEventListener("click", () => {
+      sidebar.classList.toggle("-translate-x-full");
+      backdrop.classList.toggle("hidden");
+    });
+    backdrop?.addEventListener("click", closeSidebar);
+  </script>
   {% block extra_script %}{% endblock %}
 </body>
 </html>

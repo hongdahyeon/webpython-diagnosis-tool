@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}진단서 워크스페이스{% endblock %}
+{% block header_title %}워크스페이스 홈{% endblock %}
+{% block page_badge %}Navigation{% endblock %}
+
+{% block content %}
+  {% load humanize %}
+
+<div class="app-card p-6">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h2 class="text-lg font-bold text-gray-900">진단서 처리 도구</h2>
+        <p class="text-sm text-gray-500 mt-1">
+          원하는 작업을 선택하세요. PDF 추출과 암호화는 서버에 저장하지 않고 메모리에서 처리합니다.
+        </p>
+      </div>
+      <span class="text-xs font-medium px-2.5 py-1 rounded-full border {% if csv_ready %}bg-emerald-50 text-emerald-700 border-emerald-200{% else %}bg-amber-50 text-amber-800 border-amber-200{% endif %}">
+        {% if csv_ready %}KCD CSV {{ total_loaded|intcomma }}건 준비됨{% else %}KCD CSV 미확인{% endif %}
+      </span>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <a
+      href="{% url 'upload_diagnosis_pdf' %}"
+      class="app-card p-6 flex flex-col justify-between hover:border-blue-400 transition group"
+    >
+      <div>
+        <div class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-600 mb-3">
+          upload
+        </div>
+        <h3 class="text-base font-bold text-gray-900 group-hover:text-blue-600 transition">
+          PDF 텍스트 추출
+        </h3>
+        <p class="text-sm text-gray-500 mt-1.5">
+          진단서 PDF를 업로드해 텍스트를 추출하고 복사합니다. 암호화 PDF 비밀번호 입력을 지원합니다.
+        </p>
+      </div>
+      <div class="mt-5 text-sm font-semibold text-blue-600">
+        바로가기 →
+      </div>
+    </a>
+
+    <a
+      href="{% url 'codes_lookup' %}"
+      class="app-card p-6 flex flex-col justify-between hover:border-blue-400 transition group"
+    >
+      <div>
+        <div class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-600 mb-3">
+          codes
+        </div>
+        <h3 class="text-base font-bold text-gray-900 group-hover:text-blue-600 transition">
+          진단코드 조회
+        </h3>
+        <p class="text-sm text-gray-500 mt-1.5">
+          상병기호, 한글명, 영문명으로 KCD 후보 코드를 검색하고 상병기호순으로 확인합니다.
+        </p>
+      </div>
+      <div class="mt-5 text-sm font-semibold text-blue-600">
+        바로가기 →
+      </div>
+    </a>
+
+    <a
+      href="{% url 'encrypt_diagnosis_pdf' %}"
+      class="app-card p-6 flex flex-col justify-between hover:border-blue-400 transition group"
+    >
+      <div>
+        <div class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-600 mb-3">
+          encrypt
+        </div>
+        <h3 class="text-base font-bold text-gray-900 group-hover:text-blue-600 transition">
+          PDF 암호화
+        </h3>
+        <p class="text-sm text-gray-500 mt-1.5">
+          공유용 진단서 PDF에 비밀번호(AES-256)를 설정해 즉시 다운로드합니다.
+        </p>
+      </div>
+      <div class="mt-5 text-sm font-semibold text-blue-600">
+        바로가기 →
+      </div>
+    </a>
+  </div>
+{% endblock %}

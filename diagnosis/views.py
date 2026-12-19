@@ -17,6 +17,28 @@ from .services.pdf_extractor import (
 
 ALLOWED_PER_PAGE = {10, 20, 50, 100}
 
+# =====================================================================
+# [화면 0] 메인 홈 대시보드
+# =====================================================================
+@require_http_methods(["GET"])
+def home_dashboard(request):
+  total_loaded = 0
+  csv_ready = False
+
+  try:
+    total_loaded = len(load_diagnosis_codes_from_csv())
+    csv_ready = True
+  except Exception:
+    csv_ready = False
+
+  return render(
+      request,
+      "home.html",
+      {
+          "total_loaded": total_loaded,
+          "csv_ready": csv_ready,
+      },
+  )
 
 # =====================================================================
 # [화면 1] PDF 텍스트 추출 (/upload/) - 폼 & 뷰
