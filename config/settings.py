@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-2lji2pwepchkg02@xx(b4ty##p7w1d$h6!hxvrq=j(z6@$!)o*
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["127.0.0.1", "localhost", "diagnosis-tool"]
 
 DIAGNOSIS_CSV_PATH = BASE_DIR / "diagnosis_data_20260331.csv"
 
@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    "django.contrib.humanize",
     'diagnosis',
 ]
 

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}홈 - Diagnosis Desk{% endblock %}
+{% block header_title %}워크스페이스 홈{% endblock %}
+{% block page_badge %}Overview{% endblock %}
+
+{% block content %}
+  <div class="app-card p-6">
+    <h2 class="text-lg font-bold text-gray-900 dark:text-slate-100">진단서 PDF &amp; KCD 도구</h2>
+    <p class="text-sm text-gray-500 dark:text-slate-400 mt-1">
+      원본 PDF를 서버 디스크에 저장하지 않고 메모리에서 처리하며, 로컬 CSV 캐시로 진단코드를 조회합니다.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <a href="{% url 'upload_diagnosis_pdf' %}" class="app-card p-5 hover:border-blue-400 dark:hover:border-blue-500 transition block">
+      <div class="text-xs font-semibold text-blue-600 dark:text-blue-400 mb-1">01 · Extract</div>
+      <div class="text-base font-bold text-gray-900 dark:text-slate-100">PDF 텍스트 추출</div>
+      <p class="text-xs text-gray-500 dark:text-slate-400 mt-1.5">
+        암호화 PDF 비밀번호 해제 및 텍스트 영역 복사 지원
+      </p>
+    </a>
+
+    <a href="{% url 'codes_lookup' %}" class="app-card p-5 hover:border-blue-400 dark:hover:border-blue-500 transition block">
+      <div class="text-xs font-semibold text-blue-600 dark:text-blue-400 mb-1">02 · Lookup</div>
+      <div class="text-base font-bold text-gray-900 dark:text-slate-100">진단코드 조회</div>
+      <p class="text-xs text-gray-500 dark:text-slate-400 mt-1.5">
+        상병기호·한글명·영문명 검색 및 페이지네이션
+      </p>
+    </a>
+
+    <a href="{% url 'encrypt_diagnosis_pdf' %}" class="app-card p-5 hover:border-blue-400 dark:hover:border-blue-500 transition block">
+      <div class="text-xs font-semibold text-blue-600 dark:text-blue-400 mb-1">03 · Encrypt</div>
+      <div class="text-base font-bold text-gray-900 dark:text-slate-100">PDF 암호화</div>
+      <p class="text-xs text-gray-500 dark:text-slate-400 mt-1.5">
+        AES-256 비밀번호 설정 후 즉시 다운로드
+      </p>
+    </a>
+  </div>
+{% endblock %}
