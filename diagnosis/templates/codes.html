@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load humanize %}
 
 {% block title %}진단코드 조회{% endblock %}
 {% block header_title %}진단코드 조회{% endblock %}
@@ -9,18 +10,18 @@
     <div>
       <div class="flex items-start justify-between gap-3 mb-4">
         <div>
-          <h2 class="text-lg font-bold text-gray-900">진단코드(KCD) 조회</h2>
-          <p class="text-sm text-gray-500 mt-0.5">
+          <h2 class="text-lg font-bold text-gray-900 dark:text-slate-100">진단코드(KCD) 조회</h2>
+          <p class="text-sm text-gray-500 dark:text-slate-400 mt-0.5">
             상병기호, 한글 진단명, 영문 진단명으로 후보 코드를 검색하고 상병기호 순으로 정렬합니다.
           </p>
         </div>
-        <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 border border-gray-200 shrink-0">
-          로드됨: {{ total_loaded }}건
+        <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 border border-gray-200 dark:border-slate-700 shrink-0">
+          로드됨: {{ total_loaded|intcomma }}건
         </span>
       </div>
 
       {% if error_message %}
-        <div class="mb-4 px-4 py-3 rounded-xl text-sm border bg-red-50 text-red-700 border-red-200" role="alert">
+        <div class="mb-4 px-4 py-3 rounded-xl text-sm border bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-200 border-red-200 dark:border-red-800" role="alert">
           {{ error_message }}
         </div>
       {% endif %}
@@ -28,7 +29,7 @@
       <form method="get" action="{% url 'codes_lookup' %}" class="space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
           <div class="sm:col-span-9">
-            <label for="id_query" class="block text-sm font-semibold text-gray-700 mb-1.5">
+            <label for="id_query" class="block text-sm font-semibold text-gray-700 dark:text-slate-200 mb-1.5">
               검색어 (상병기호 또는 진단명)
             </label>
             <input
@@ -38,23 +39,33 @@
               value="{{ query }}"
               placeholder="예: A00, 급성 충수염, 본태성 고혈압"
               autofocus
-              class="w-full px-3.5 py-2 text-sm bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
+              class="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 text-gray-900 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 border border-gray-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
             />
           </div>
           <div class="sm:col-span-3">
-            <label for="id_per_page" class="block text-sm font-semibold text-gray-700 mb-1.5">
+            <label for="id_per_page" class="block text-sm font-semibold text-gray-700 dark:text-slate-200 mb-1.5">
               페이지당 건수
             </label>
-            <select
-              id="id_per_page"
-              name="per_page"
-              class="w-full px-3 py-2 text-sm bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
-            >
-              <option value="10" {% if per_page == 10 %}selected{% endif %}>10건</option>
-              <option value="20" {% if per_page == 20 %}selected{% endif %}>20건</option>
-              <option value="50" {% if per_page == 50 %}selected{% endif %}>50건</option>
-              <option value="100" {% if per_page == 100 %}selected{% endif %}>100건</option>
-            </select>
+            <div class="relative">
+              <select
+                id="id_per_page"
+                name="per_page"
+                class="w-full appearance-none pl-3 pr-9 py-2 text-sm bg-white dark:bg-slate-900 text-gray-900 dark:text-slate-100 border border-gray-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 cursor-pointer"
+              >
+                <option value="10" {% if per_page == 10 %}selected{% endif %}>10건</option>
+                <option value="20" {% if per_page == 20 %}selected{% endif %}>20건</option>
+                <option value="50" {% if per_page == 50 %}selected{% endif %}>50건</option>
+                <option value="100" {% if per_page == 100 %}selected{% endif %}>100건</option>
+              </select>
+              <svg
+                class="pointer-events-none w-4 h-4 text-gray-500 dark:text-slate-400 absolute right-3 top-1/2 -translate-y-1/2"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+              </svg>
+            </div>
           </div>
         </div>
 
@@ -67,7 +78,7 @@
           </button>
           <a
             href="{% url 'codes_lookup' %}"
-            class="px-4 py-2 rounded-lg border border-gray-200 bg-white text-gray-700 text-sm font-medium hover:bg-gray-50 transition"
+            class="px-4 py-2 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-200 text-sm font-medium hover:bg-gray-50 dark:hover:bg-slate-700 transition"
           >
             초기화
           </a>
@@ -77,58 +88,58 @@
   </div>
 
   <div class="app-card overflow-hidden">
-    <div class="px-6 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-2">
-      <h3 class="text-sm font-bold text-gray-900">검색 결과 (상병기호순)</h3>
+    <div class="px-6 py-4 border-b border-gray-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+      <h3 class="text-sm font-bold text-gray-900 dark:text-slate-100">검색 결과 (상병기호순)</h3>
       {% if query %}
-        <span class="text-xs text-gray-500">
-          총 <strong class="text-gray-900">{{ paginator.count }}</strong>건
+        <span class="text-xs text-gray-500 dark:text-slate-400">
+          총 <strong class="text-gray-900 dark:text-slate-100">{{ paginator.count|intcomma }}</strong>건
           {% if paginator.count > 0 %}
-            ({{ page_obj.start_index }}~{{ page_obj.end_index }}건 표시 · {{ page_obj.number }} / {{ paginator.num_pages }} 페이지)
+            ({{ page_obj.start_index|intcomma }}~{{ page_obj.end_index|intcomma }}건 표시 · {{ page_obj.number }} / {{ paginator.num_pages }} 페이지)
           {% endif %}
         </span>
       {% endif %}
     </div>
 
     {% if not query %}
-      <div class="px-6 py-5 text-sm text-gray-500">
-        상병기호나 진단명을 입력하고 <strong class="text-gray-800">검색</strong>을 눌러 주세요.
+      <div class="px-6 py-5 text-sm text-gray-500 dark:text-slate-400">
+        상병기호나 진단명을 입력하고 <strong class="text-gray-800 dark:text-slate-200">검색</strong>을 눌러 주세요.
       </div>
     {% elif page_obj.object_list %}
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left border-collapse">
-          <thead class="bg-gray-50/80 border-b border-gray-200 text-xs font-semibold text-gray-500">
+          <thead class="bg-gray-50/80 dark:bg-slate-900/80 border-b border-gray-200 dark:border-slate-800 text-xs font-semibold text-gray-500 dark:text-slate-400">
             <tr>
               <th class="px-6 py-3 w-32">상병기호</th>
               <th class="px-6 py-3">한글명</th>
               <th class="px-6 py-3">영문명</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-gray-100">
+          <tbody class="divide-y divide-gray-100 dark:divide-slate-800">
             {% for item in page_obj.object_list %}
-              <tr class="hover:bg-blue-50/40 transition">
-                <td class="px-6 py-3 font-semibold text-blue-600 whitespace-nowrap">{{ item.code }}</td>
-                <td class="px-6 py-3 text-gray-900">{{ item.name_ko }}</td>
-                <td class="px-6 py-3 text-xs text-gray-500">{{ item.name_en }}</td>
+              <tr class="hover:bg-blue-50/40 dark:hover:bg-slate-800/70 transition">
+                <td class="px-6 py-3 font-semibold text-blue-600 dark:text-blue-400 whitespace-nowrap">{{ item.code }}</td>
+                <td class="px-6 py-3 text-gray-900 dark:text-slate-100">{{ item.name_ko }}</td>
+                <td class="px-6 py-3 text-xs text-gray-500 dark:text-slate-400">{{ item.name_en }}</td>
               </tr>
             {% endfor %}
           </tbody>
         </table>
       </div>
     {% else %}
-      <div class="px-6 py-5 text-sm text-gray-500">
-        "<strong class="text-gray-800">{{ query }}</strong>"에 대한 일치 항목이 없습니다.
+      <div class="px-6 py-5 text-sm text-gray-500 dark:text-slate-400">
+        "<strong class="text-gray-800 dark:text-slate-200">{{ query }}</strong>"에 대한 일치 항목이 없습니다.
       </div>
     {% endif %}
 
     {% if query and paginator.num_pages > 1 %}
-      <div class="px-6 py-3.5 border-t border-gray-100 bg-white flex items-center justify-center gap-1.5 text-xs">
+      <div class="px-6 py-3.5 border-t border-gray-100 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-center gap-1.5 text-xs">
         {% if page_obj.has_previous %}
           <a
             href="?q={{ query|urlencode }}&per_page={{ per_page }}&page={{ page_obj.previous_page_number }}"
-            class="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50"
+            class="px-3 py-1.5 rounded-lg border border-gray-200 dark:border-slate-700 text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-800"
           >이전</a>
         {% else %}
-          <span class="px-3 py-1.5 rounded-lg border border-gray-100 text-gray-300">이전</span>
+          <span class="px-3 py-1.5 rounded-lg border border-gray-100 dark:border-slate-800 text-gray-300 dark:text-slate-600">이전</span>
         {% endif %}
 
         {% for p in page_range %}
@@ -137,7 +148,7 @@
           {% else %}
             <a
               href="?q={{ query|urlencode }}&per_page={{ per_page }}&page={{ p }}"
-              class="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50"
+              class="px-3 py-1.5 rounded-lg border border-gray-200 dark:border-slate-700 text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-800"
             >{{ p }}</a>
           {% endif %}
         {% endfor %}
@@ -145,10 +156,10 @@
         {% if page_obj.has_next %}
           <a
             href="?q={{ query|urlencode }}&per_page={{ per_page }}&page={{ page_obj.next_page_number }}"
-            class="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50"
+            class="px-3 py-1.5 rounded-lg border border-gray-200 dark:border-slate-700 text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-800"
           >다음</a>
         {% else %}
-          <span class="px-3 py-1.5 rounded-lg border border-gray-100 text-gray-300">다음</span>
+          <span class="px-3 py-1.5 rounded-lg border border-gray-100 dark:border-slate-800 text-gray-300 dark:text-slate-600">다음</span>
         {% endif %}
       </div>
     {% endif %}
