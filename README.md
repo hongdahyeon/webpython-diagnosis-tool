@@ -1160,16 +1160,16 @@ def codes_lookup(request):
 python manage.py migrate
 
 # 2) 개발 서버 실행
-python manage.py runserver
+python manage.py runserver 127.0.0.1:8001
 ```
 
 ---
 
 ## 6단계: 화면 접속 및 테스트
 
-* PDF 텍스트 추출: `http://127.0.0.1:8000/upload/`
-* PDF 암호화: `http://127.0.0.1:8000/encrypt/`
-* 진단코드 조회: `http://127.0.0.1:8000/codes/`
+* PDF 텍스트 추출: `http://127.0.0.1:8001/upload/`
+* PDF 암호화: `http://127.0.0.1:8001/encrypt/`
+* 진단코드 조회: `http://127.0.0.1:8001/codes/`
 
 ---
 
